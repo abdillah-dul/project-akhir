@@ -226,6 +226,12 @@ textarea:focus-visible,
   color: var(--ah-white);
 }
 .ah-brand:hover { color: var(--ah-white); }
+.ah-brand-logo {
+  display: block;
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+}
 .ah-brand-mark {
   display: grid;
   place-items: center;
@@ -991,6 +997,7 @@ select.ah-form-control {
   border-top: 1px solid var(--ah-line);
   padding: 4.5rem 0 2rem;
 }
+.ah-footer .ah-brand-logo { width: 38px; height: 38px; }
 .ah-footer h5 {
   font-family: var(--ah-font-display);
   font-size: .82rem;

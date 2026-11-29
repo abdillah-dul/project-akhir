@@ -3,10 +3,7 @@
     <nav class="ah-nav" aria-label="Navigasi utama">
       <div class="container">
         <a class="ah-brand" href="{{ route('home') }}" aria-label="Beranda DulAuto">
-          <span class="ah-brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M3 13l2-5.5A2 2 0 0 1 6.9 6h10.2a2 2 0 0 1 1.9 1.5L21 13v5a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H6v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5z" fill="#fff"/><circle cx="7" cy="15" r="1.3" fill="#2f6bff"/><circle cx="17" cy="15" r="1.3" fill="#2f6bff"/></svg>
-          </span>
-          Dul<b>Auto</b>
+          <img class="ah-brand-logo" src="{{ asset('guest/images/dulauto.png') }}" alt="DulAuto Used Car Showroom">
         </a>
 
         <ul class="ah-nav-links ah-nav-desktop" role="list">
@@ -20,6 +17,19 @@
         <div class="ah-nav-cta ah-nav-desktop">
           <a href="{{ route('inventory.index') }}" class="btn btn-ghost btn-sm">Lihat katalog</a>
           <a href="{{ route('home') }}#finance" class="btn btn-ah btn-sm">Simulasi angsuran</a>
+          @auth
+            <span class="small">{{ auth()->user()->name }} · {{ auth()->user()->role }}</span>
+            @if (auth()->user()->isAdmin())
+              <a href="{{ route('admin.dashboard') }}" class="btn btn-ghost btn-sm">Dashboard Admin</a>
+            @endif
+            <form method="POST" action="{{ route('logout') }}">
+              @csrf
+              <button class="btn btn-ghost btn-sm" type="submit">Logout</button>
+            </form>
+          @else
+            <a href="{{ route('login') }}" class="btn btn-ghost btn-sm">Login</a>
+            <a href="{{ route('register') }}" class="btn btn-ah btn-sm">Daftar</a>
+          @endauth
         </div>
 
         <button class="ah-burger" aria-label="Buka menu" aria-expanded="false" aria-controls="mobileMenu">
@@ -38,5 +48,18 @@
       <hr>
       <a href="{{ route('inventory.index') }}" class="btn btn-ghost">Lihat katalog</a>
       <a href="{{ route('home') }}#finance" class="btn btn-ah">Simulasi angsuran</a>
+      @auth
+        <span>{{ auth()->user()->name }} · {{ auth()->user()->role }}</span>
+        @if (auth()->user()->isAdmin())
+          <a href="{{ route('admin.dashboard') }}">Dashboard Admin</a>
+        @endif
+        <form method="POST" action="{{ route('logout') }}">
+          @csrf
+          <button class="btn btn-ghost" type="submit">Logout</button>
+        </form>
+      @else
+        <a href="{{ route('login') }}">Login</a>
+        <a href="{{ route('register') }}" class="btn btn-ah">Daftar sebagai Pelanggan</a>
+      @endauth
     </div>
   </header>

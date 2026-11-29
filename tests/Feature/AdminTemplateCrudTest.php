@@ -5,12 +5,20 @@ namespace Tests\Feature;
 use App\Models\Barang;
 use App\Models\Kendaraan;
 use App\Models\Pelanggan;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class AdminTemplateCrudTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->actingAs(User::factory()->admin()->create());
+    }
 
     public function test_admin_dashboard_and_crud_pages_use_the_tailwindadmin_layout(): void
     {
@@ -19,6 +27,7 @@ class AdminTemplateCrudTest extends TestCase
         $this->get('/admin')
             ->assertOk()
             ->assertSee('Dashboard DulAuto')
+            ->assertSee(asset('guest/images/dulauto.png'))
             ->assertSee(route('pelanggan.index'))
             ->assertSee(route('barang.index'))
             ->assertSee(route('kendaraan.index'))

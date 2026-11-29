@@ -2,7 +2,7 @@
     class="hs-overlay hs-overlay-open:translate-x-0 -translate-x-full left-0 transform hidden xl:block xl:translate-x-0 xl:end-auto xl:bottom-0 fixed top-0 with-vertical transition-all duration-300 h-screen z-20 flex-shrink-0 border-r w-[270px] border-border bg-white dark:bg-dark">
     <div class="py-5 px-5 flex justify-between">
         <a href="{{ url('/admin') }}" class="flex items-center gap-3 text-nowrap">
-            <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-lg font-bold text-white">D</span>
+            <img src="{{ asset('guest/images/dulauto.png') }}" alt="DulAuto" class="h-10 w-10 rounded-lg object-contain">
             <span>
                 <span class="block text-lg font-semibold text-dark dark:text-white">DulAuto</span>
                 <span class="block text-xs text-bodytext">Admin showroom</span>

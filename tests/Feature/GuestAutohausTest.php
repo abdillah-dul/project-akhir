@@ -28,9 +28,11 @@ class GuestAutohausTest extends TestCase
             ->assertSee('Rp 320.000.000')
             ->assertSee(route('inventory.index'))
             ->assertSee('guest/autohaus/css/style.css')
+            ->assertSee(asset('guest/images/dulauto.png'))
             ->assertSee('Toyota');
 
         $this->assertFileExists(public_path('guest/autohaus/img/hero-car.jpg'));
+        $this->assertFileExists(public_path('guest/images/dulauto.png'));
         $this->assertDatabaseHas('kendaraan', ['id' => $kendaraan->id]);
     }
 

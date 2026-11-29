@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Kendaraan;
 use App\Models\LayananServis;
 use App\Models\Pelanggan;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -39,6 +40,8 @@ class ServisCrudTest extends TestCase
 
     public function test_layanan_crud_uses_eloquent_and_preserves_booking_references(): void
     {
+        $this->actingAs(User::factory()->admin()->create());
+
         $this->post(route('layanan.store'), [
             'nama' => 'Ganti Oli',
             'deskripsi' => 'Ganti oli dan cek mesin.',
@@ -104,6 +107,8 @@ class ServisCrudTest extends TestCase
 
     public function test_pemesanan_servis_crud_uses_query_builder_joins_and_snapshots_service_price(): void
     {
+        $this->actingAs(User::factory()->admin()->create());
+
         $pelanggan = Pelanggan::query()->create([
             'nama' => 'Pelanggan Servis',
             'email' => 'booking@example.com',
@@ -182,6 +187,8 @@ class ServisCrudTest extends TestCase
 
     public function test_pemesanan_servis_rejects_unknown_foreign_keys(): void
     {
+        $this->actingAs(User::factory()->admin()->create());
+
         $this->from(route('pemesanan-servis.create'))
             ->post(route('pemesanan-servis.store'), [
                 'pelanggan_id' => 999,
@@ -199,6 +206,8 @@ class ServisCrudTest extends TestCase
 
     public function test_deleting_a_missing_service_booking_shows_an_error(): void
     {
+        $this->actingAs(User::factory()->admin()->create());
+
         $this->delete(route('pemesanan-servis.destroy', 999))
             ->assertRedirect(route('pemesanan-servis.index'))
             ->assertSessionHas('error', 'Pemesanan servis tidak ditemukan atau sudah dihapus.')

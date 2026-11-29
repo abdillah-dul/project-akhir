@@ -4,9 +4,7 @@
       <div class="row g-4">
         <div class="col-lg-4">
           <a class="ah-brand mb-3" href="{{ route('home') }}" aria-label="Beranda DulAuto">
-            <span class="ah-brand-mark" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none"><path d="M3 13l2-5.5A2 2 0 0 1 6.9 6h10.2a2 2 0 0 1 1.9 1.5L21 13v5a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H6v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5z" fill="#fff"/><circle cx="7" cy="15" r="1.3" fill="#2f6bff"/><circle cx="17" cy="15" r="1.3" fill="#2f6bff"/></svg>
-            </span>
+            <img class="ah-brand-logo" src="{{ asset('guest/images/dulauto.png') }}" alt="">
             Dul<b>Auto</b>
           </a>
           <p>Temukan kendaraan pilihan dengan informasi yang jelas dan layanan ramah dari tim DulAuto.</p>

@@ -14,7 +14,16 @@
                             <p class="mb-0 text-base font-semibold text-dark dark:text-white">@yield('title', 'Dashboard')</p>
                         </div>
                     </div>
-                    <a href="{{ url('/') }}" class="btn btn-outline-primary">Lihat halaman utama</a>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <span class="text-sm text-bodytext">
+                            {{ auth()->user()->name }} · {{ auth()->user()->role }}
+                        </span>
+                        <a href="{{ route('home') }}" class="btn btn-outline-primary">Lihat halaman utama</a>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="btn btn-outline-primary">Logout</button>
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>

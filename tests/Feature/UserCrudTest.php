@@ -11,6 +11,13 @@ class UserCrudTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->actingAs(User::factory()->admin()->create());
+    }
+
     public function test_users_can_be_listed_without_exposing_passwords(): void
     {
         $user = User::factory()->create([
