@@ -22,6 +22,10 @@ Route::middleware('guest')->group(function () {
     Route::post('/register', [AuthController::class, 'register'])
         ->middleware('throttle:6,1')
         ->name('register.store');
+    Route::get('/auth/google', [AuthController::class, 'redirectToGoogle'])
+        ->name('login.google');
+    Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallback'])
+        ->name('login.google.callback');
     Route::get('/forgot-password', [AuthController::class, 'showForgotPasswordForm'])
         ->name('password.request');
     Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])

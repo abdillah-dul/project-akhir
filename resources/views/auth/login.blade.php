@@ -37,6 +37,11 @@
                             <button class="btn btn-ah" type="submit">Login</button>
                         </form>
 
+                        <div class="my-3 text-center">atau</div>
+                        <a class="btn btn-outline-secondary w-100" href="{{ route('login.google') }}">
+                            Login with Google
+                        </a>
+
                         <p class="mt-4 mb-1"><a href="{{ route('password.request') }}">Lupa password?</a></p>
                         <p class="mb-0">Belum punya akun? <a href="{{ route('register') }}">Daftar sebagai Pelanggan</a></p>
                     </div>

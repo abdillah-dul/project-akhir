@@ -2,11 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\ServiceBookingConfirmed;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\View\View;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class PemesananServisController extends Controller
 {
@@ -42,15 +47,27 @@ class PemesananServisController extends Controller
         $data = $this->validatedData($request);
         $now = now();
 
-        DB::table('pemesanan_servis')->insert([
+        $bookingId = (int) DB::table('pemesanan_servis')->insertGetId([
             ...$data,
             'biaya' => $this->servicePrice($data['layanan_servis_id']),
             'created_at' => $now,
             'updated_at' => $now,
         ]);
 
-        return redirect()->route('pemesanan-servis.index')
+        $emailSent = true;
+
+        if ($data['status'] === 'Dikonfirmasi') {
+            $emailSent = $this->sendConfirmationEmail($bookingId);
+        }
+
+        $redirect = redirect()->route('pemesanan-servis.index')
             ->with('success', 'Pemesanan servis berhasil ditambahkan.');
+
+        if (! $emailSent) {
+            $redirect->with('error', 'Pemesanan tersimpan, tetapi email konfirmasi gagal dikirim.');
+        }
+
+        return $redirect;
     }
 
     public function edit(int $pemesananServis): View
@@ -76,8 +93,20 @@ class PemesananServisController extends Controller
             'updated_at' => now(),
         ]);
 
-        return redirect()->route('pemesanan-servis.index')
+        $emailSent = true;
+
+        if ($booking->status !== 'Dikonfirmasi' && $data['status'] === 'Dikonfirmasi') {
+            $emailSent = $this->sendConfirmationEmail($pemesananServis);
+        }
+
+        $redirect = redirect()->route('pemesanan-servis.index')
             ->with('success', 'Pemesanan servis berhasil diperbarui.');
+
+        if (! $emailSent) {
+            $redirect->with('error', 'Pemesanan tersimpan, tetapi email konfirmasi gagal dikirim.');
+        }
+
+        return $redirect;
     }
 
     public function destroy(int $pemesananServis): RedirectResponse
@@ -124,5 +153,44 @@ class PemesananServisController extends Controller
     private function servicePrice(int $serviceId): string
     {
         return (string) DB::table('layanan_servis')->where('id', $serviceId)->firstOrFail()->harga;
+    }
+
+    private function sendConfirmationEmail(int $bookingId): bool
+    {
+        $booking = DB::table('pemesanan_servis')
+            ->join('pelanggan', 'pelanggan.id', '=', 'pemesanan_servis.pelanggan_id')
+            ->join('kendaraan', 'kendaraan.id', '=', 'pemesanan_servis.kendaraan_id')
+            ->join('layanan_servis', 'layanan_servis.id', '=', 'pemesanan_servis.layanan_servis_id')
+            ->where('pemesanan_servis.id', $bookingId)
+            ->select(
+                'pemesanan_servis.id',
+                'pemesanan_servis.tanggal_servis',
+                'pemesanan_servis.biaya',
+                'pelanggan.nama as customer_name',
+                'pelanggan.email as customer_email',
+                'kendaraan.nama_kendaraan as vehicle_name',
+                'layanan_servis.nama as service_name',
+            )
+            ->firstOrFail();
+
+        try {
+            Mail::to($booking->customer_email)->send(new ServiceBookingConfirmed(
+                customerName: $booking->customer_name,
+                bookingId: (int) $booking->id,
+                vehicleName: $booking->vehicle_name,
+                serviceName: $booking->service_name,
+                serviceDate: Carbon::parse($booking->tanggal_servis)->format('d-m-Y'),
+                fee: 'Rp '.number_format((float) $booking->biaya, 0, ',', '.'),
+            ));
+
+            return true;
+        } catch (TransportExceptionInterface $exception) {
+            Log::warning('Service booking confirmation email could not be sent.', [
+                'booking_id' => $bookingId,
+                'exception' => $exception::class,
+            ]);
+
+            return false;
+        }
     }
 }

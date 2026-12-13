@@ -1,0 +1,50 @@
+flowchart TD
+    Start([Mulai]) --> Choice{Pilih metode login}
+    Choice -->|Google| GoogleButton[/Klik Login with Google/]
+    GoogleButton --> State[Generate dan simpan state]
+    State --> GoogleAuth[Redirect ke Google OAuth]
+    GoogleAuth --> GoogleCallback[/Google mengirim code dan state/]
+    GoogleCallback --> StateValid{State cocok?}
+    StateValid -->|Tidak| GoogleFailed[Login ditolak]
+    StateValid -->|Ya| Exchange[Validasi code dan ambil profil Google]
+    Exchange --> Verified{Email Google terverifikasi?}
+    Verified -->|Tidak| GoogleFailed
+    Verified -->|Ya| Existing{Identitas Google atau email sudah terdaftar?}
+    Existing -->|Ya, aman untuk ditautkan| LinkAccount[Tautkan identitas Google bila perlu]
+    Existing -->|Belum| CreateGoogleUser[Buat akun Pelanggan]
+    LinkAccount --> GoogleLogin[Login dan perbarui session]
+    CreateGoogleUser --> GoogleLogin
+    GoogleLogin --> GoogleEnd([Selesai])
+    GoogleFailed --> GoogleEnd
+
+    Choice -->|Email dan password| Credentials[/Isi email dan password/]
+    Credentials --> PasswordAuth{Kredensial valid?}
+    PasswordAuth -->|Ya| EmailLogin[Login dan perbarui session]
+    PasswordAuth -->|Tidak| LoginFailed[Tampilkan error login]
+    EmailLogin --> LoginEnd([Selesai])
+    LoginFailed --> LoginEnd
+
+    Start --> RegisterForm[/Isi nama, email, password/]
+    RegisterForm --> RegisterValid{Validasi registrasi lolos?}
+    RegisterValid -->|Tidak| RegisterForm
+    RegisterValid -->|Ya| CreateUser[Buat akun Pelanggan dan login]
+    CreateUser --> ResetToken[Buat token reset password]
+    ResetToken --> RegistrationEmail[/Kirim email berisi link reset/]
+    RegistrationEmail --> RegistrationEnd([Selesai])
+
+    Start --> ForgotForm[/Masukkan email untuk reset/]
+    ForgotForm --> ResetBroker[Validasi email dan buat token]
+    ResetBroker --> ResetEmail[/Kirim email reset password/]
+    ResetEmail --> ResetLink[/Buka link dan isi password baru/]
+    ResetLink --> TokenValid{Token dan email valid?}
+    TokenValid -->|Tidak| ResetFailed[Tampilkan error token]
+    TokenValid -->|Ya| SavePassword[Simpan password baru dan hapus token]
+    SavePassword --> ResetEnd([Selesai])
+    ResetFailed --> ResetEnd
+
+    Start --> BookingChange[Admin membuat atau mengubah booking servis]
+    BookingChange --> Confirmed{Status baru Dikonfirmasi?}
+    Confirmed -->|Tidak| BookingEnd([Selesai])
+    Confirmed -->|Ya| LoadBooking[Ambil detail booking dan email pelanggan]
+    LoadBooking --> ConfirmationEmail[/Kirim email konfirmasi servis/]
+    ConfirmationEmail --> BookingEnd
